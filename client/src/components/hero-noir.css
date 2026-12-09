@@ -1,0 +1,79 @@
+/* Red Noir hero — scoped with .rn- prefix so it never clashes with existing hero-* styles */
+.rn-hero{--rn-red:#ff2b1c;--rn-ink:#0c0c0b;--rn-cream:#f4f1e9;position:relative;height:100svh;min-height:640px;overflow:hidden;isolation:isolate;background:var(--rn-ink);color:var(--rn-cream)}
+.rn-hero::after{content:"";position:absolute;inset:auto 0 0;height:14%;z-index:3;pointer-events:none;background:linear-gradient(180deg,transparent,var(--rn-ink))}
+.rn-layer{position:absolute;inset:0;pointer-events:none;will-change:transform}
+
+/* red glow — ignites on load, then breathes */
+.rn-glow{position:absolute;right:-8vw;bottom:-12svh;width:72vw;height:120svh;opacity:0;background:radial-gradient(closest-side,rgba(255,43,28,.6),rgba(170,14,8,.24) 48%,transparent 74%);animation:rnIgnite 1800ms cubic-bezier(.22,1,.36,1) 200ms forwards,rnBreathe 7s ease-in-out 2s infinite}
+@keyframes rnIgnite{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+@keyframes rnBreathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.72;transform:scale(1.07)}}
+
+/* giant name — sits BEHIND the portrait */
+.rn-name-wrap{position:absolute;left:clamp(20px,4vw,48px);top:clamp(88px,19svh,230px);right:0}
+.rn-name{margin:0;font:400 clamp(5rem,min(21vw,41svh),24rem)/.84 "Bebas Neue","DM Sans",sans-serif;letter-spacing:.02em;white-space:nowrap;text-transform:uppercase}
+.rn-mask{display:inline-block;overflow:hidden;vertical-align:top;padding:.02em 0}
+.rn-ch{display:inline-block;transform:translateY(105%);color:transparent;background:linear-gradient(180deg,#f4f1e9 35%,#d9b8a8);-webkit-background-clip:text;background-clip:text;animation:rnRise 1100ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(300ms + var(--i) * 80ms)}
+@keyframes rnRise{to{transform:none}}
+
+/* portrait cut-out — in FRONT of the name */
+.rn-portrait{position:absolute;right:-2vw;bottom:-2svh;height:min(96svh,57vw);width:auto;max-width:none;opacity:0;transform-origin:70% 100%;filter:drop-shadow(0 0 40px rgba(255,30,20,.18));animation:rnPortrait 1400ms cubic-bezier(.22,1,.36,1) 500ms forwards}
+@keyframes rnPortrait{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:none}}
+
+/* atmosphere */
+.rn-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 60% 45%,transparent 45%,rgba(0,0,0,.68) 100%)}
+.rn-grain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.07;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E")}
+.rn-spot{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .6s;background:radial-gradient(420px circle at var(--px,70%) var(--py,40%),rgba(255,50,30,.1),transparent 65%)}
+.rn-hero[data-hover] .rn-spot{opacity:1}
+.rn-scrim{display:none}
+
+/* copy + CTAs */
+.rn-content{position:absolute;z-index:4;left:clamp(20px,4vw,48px);bottom:clamp(28px,7svh,72px);max-width:min(34vw,470px)}
+.rn-kicker{display:flex;align-items:center;gap:10px;font:500 .72rem/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--rn-red)}
+.rn-kicker::before{content:"";width:28px;height:1px;background:currentColor}
+.rn-lede{margin:14px 0 26px;font:400 clamp(.95rem,1.2vw,1.1rem)/1.6 "DM Sans",system-ui,sans-serif;color:rgba(244,241,233,.74)}
+.rn-cta{display:flex;flex-wrap:wrap;gap:12px}
+.rn-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;font:600 .74rem/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(244,241,233,.3);color:var(--rn-cream);transition:box-shadow .3s,background .3s,border-color .3s,color .3s,transform .25s cubic-bezier(.22,1,.36,1)}
+.rn-btn--solid{background:var(--rn-red);border-color:var(--rn-red);color:var(--rn-ink)}
+.rn-btn:hover,.rn-btn:focus-visible{box-shadow:0 0 30px 4px rgba(255,43,28,.55);border-color:var(--rn-red)}
+.rn-btn--ghost:hover{color:var(--rn-red)}
+.rn-hero :focus-visible{outline:2px solid var(--rn-red);outline-offset:3px}
+
+/* scroll indicator */
+.rn-scroll{position:absolute;z-index:4;right:clamp(20px,4vw,48px);bottom:clamp(28px,7svh,72px);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 .62rem/1 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,241,233,.7)}
+.rn-scroll i{position:relative;overflow:hidden;width:1px;height:56px;background:rgba(244,241,233,.25)}
+.rn-scroll i::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--rn-red);animation:rnScroll 2s ease-in-out infinite}
+@keyframes rnScroll{to{top:100%}}
+
+/* mobile — lighter, stacked */
+@media (max-width:820px){
+  .rn-name{font-size:clamp(4.5rem,30vw,12rem)}
+  .rn-name-wrap{top:calc(var(--nav-h,72px) + 4svh)}
+  .rn-portrait{right:-14vw;height:min(64svh,118vw)}
+  .rn-glow{width:130vw}
+  .rn-spot,.rn-scroll{display:none}
+  .rn-scrim{display:block;position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(0deg,rgba(12,12,11,.94) 0,rgba(12,12,11,.6) 28%,transparent 52%)}
+  .rn-content{max-width:none;right:clamp(20px,4vw,48px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .rn-ch{animation:none;transform:none}
+  .rn-portrait{animation:none;opacity:1}
+  .rn-glow{animation:none;opacity:1}
+  .rn-scroll i::after{animation:none}
+}
+
+/* fire reveal: dim fire everywhere, flares along the cursor trail (WebGL) */
+.rn-hero{touch-action:pan-y}
+.rn-fire,.rn-fire-fallback{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:screen}
+.rn-fire{display:none}
+.rn-fire-fallback{background:url(/fire-bg.webp) center/cover;opacity:.3;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 75% 70%,#000,rgba(0,0,0,.35) 70%);mask-image:radial-gradient(ellipse 70% 80% at 75% 70%,#000,rgba(0,0,0,.35) 70%)}
+.rn-hero[data-fx="on"] .rn-fire{display:block}
+.rn-hero[data-fx="on"] .rn-fire-fallback{display:none}
+
+/* button fire (WebGL canvas sits above the copy, screen-blended, never catches clicks) */
+.rn-flame{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;mix-blend-mode:screen}
+.rn-hero[data-flame="on"] .rn-flame{display:block}
+.rn-btn:hover,.rn-btn:focus-visible{animation:rnFlick .55s ease-in-out infinite}
+@keyframes rnFlick{0%,100%{box-shadow:0 0 26px 3px rgba(255,43,28,.5)}50%{box-shadow:0 0 40px 8px rgba(255,90,40,.72)}}
+@media (prefers-reduced-motion:reduce){.rn-btn:hover,.rn-btn:focus-visible{animation:none}}
+/* optional "dark glass" hover so the flames show through the button face:
+.rn-btn--solid:hover{background:rgba(12,12,11,.5);color:var(--rn-cream)} */
