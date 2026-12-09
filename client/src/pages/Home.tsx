@@ -973,12 +973,12 @@ export default function Home() {
 
   const handleResumeDownload = () => {
     const link = document.createElement("a");
-    link.href = "/Praveen-Manoharan-Resume.pdf";
-    link.download = "Praveen-Manoharan-Resume.pdf";
+    link.href = "/PraveenManoharan-Resume.pdf";
+    link.download = "PraveenManoharan-Resume.pdf";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success("Downloading Praveen-Manoharan-Resume.pdf");
+    toast.success("Downloading PraveenManoharan-Resume.pdf");
   };
 
   return (
