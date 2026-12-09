@@ -115,7 +115,7 @@ export default function Hero() {
         <p className="rn-kicker">Portfolio · 2026</p>
         <p className="rn-lede">Full-stack developer building AI pipelines and products that actually ship.</p>
         <div className="rn-cta">
-          <a href="/#projects" className="rn-btn rn-btn--solid" data-magnetic>View Work <span aria-hidden="true">→</span></a>
+          <a href="/#projects" className="rn-btn rn-btn--solid" data-magnetic data-fire>View Work <span aria-hidden="true">→</span></a>
           <a href="/#contact" className="rn-btn rn-btn--ghost" data-magnetic>Contact</a>
         </div>
       </div>

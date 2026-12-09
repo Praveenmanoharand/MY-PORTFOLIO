@@ -5,11 +5,11 @@
   Two channels in one low-res texture:  R = heat (fire)   G = smoke.
 */
 export const BTN_FIRE = {
-  rise: 0.22, // how fast flames climb (fraction of hero height per second)
-  heatDecay: 1.9, // fire cools down (per second)
-  smokeDecay: 0.9, // smoke lingers longer (per second)
-  release: 0.8, // seconds for a button's flame source to die after the cursor leaves
-  inside: 0.35, // flame strength ON the button face (lower = label stays readable)
+  rise: 0.16, // how fast flames climb (fraction of hero height per second)
+  heatDecay: 2.4, // fire cools down (per second)
+  smokeDecay: 1.2, // smoke lingers longer (per second)
+  release: 0.55, // seconds for a button's flame source to die after the cursor leaves
+  inside: 0.15, // flame strength ON the button face (lower = label stays readable)
 };
 
 const VS = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -32,11 +32,11 @@ float sd(vec2 p,vec4 b){vec2 q=abs(p-b.xy)-b.zw+vec2(b.w);return length(max(q,0.
 float src(vec4 b,float l,vec2 p){
   if(l<.01)return 0.;
   float d=sd(p,b);
-  float w=14.+b.w*.9;
+  float w=8.+b.w*.5;
   float s=d>0.?1.-smoothstep(0.,w,d):uIn;
   float up=.75+.5*clamp((p.y-b.y)/b.w,-1.,1.);
   float fl=.55+.9*n(vec2(p.x*.07,p.y*.05-uT*3.6));
-  return s*up*fl*l;
+  return s*up*fl*l*.55;
 }
 void main(){
   vec2 p=v*uRes;
@@ -57,11 +57,10 @@ void main(){
   vec2 hs=texture2D(uSim,v+w*.006).rg;
   float s=hs.g;
   float h=hs.r*(.72+.55*n(v*vec2(46.,26.)+vec2(0.,-uT*2.2)));  // flame tongues
-  vec3 c=mix(vec3(.35,.02,.01),vec3(1.,.17,.05),smoothstep(0.,.4,h));
-  c=mix(c,vec3(1.,.62,.2),smoothstep(.35,.75,h));
-  c=mix(c,vec3(1.,.9,.6),smoothstep(.75,1.,h));
-  c*=smoothstep(.04,.22,h);
-  vec3 sm=vec3(.27,.13,.11)*smoothstep(.04,.5,s);
+  vec3 c=mix(vec3(.25,.01,.01),vec3(.85,.12,.03),smoothstep(0.,.45,h));
+  c=mix(c,vec3(.95,.38,.1),smoothstep(.4,.85,h));
+  c*=smoothstep(.06,.28,h)*.65;
+  vec3 sm=vec3(.18,.07,.06)*smoothstep(.06,.55,s)*.6;
   gl_FragColor=vec4(c+sm,1.);
 }`;
 
@@ -85,7 +84,7 @@ function makeProgram(gl: WebGLRenderingContext, fs: string): Prog | null {
 }
 
 export function createButtonFire(host: HTMLElement, canvas: HTMLCanvasElement) {
-  const btns = Array.from(host.querySelectorAll<HTMLElement>("[data-magnetic]")).slice(0, 2);
+  const btns = Array.from(host.querySelectorAll<HTMLElement>("[data-fire]")).slice(0, 2);
   if (!btns.length) return null;
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
   if (!gl) return null;

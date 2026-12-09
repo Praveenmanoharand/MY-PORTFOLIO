@@ -72,8 +72,8 @@
 /* button fire (WebGL canvas sits above the copy, screen-blended, never catches clicks) */
 .rn-flame{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;mix-blend-mode:screen}
 .rn-hero[data-flame="on"] .rn-flame{display:block}
-.rn-btn:hover,.rn-btn:focus-visible{animation:rnFlick .55s ease-in-out infinite}
-@keyframes rnFlick{0%,100%{box-shadow:0 0 26px 3px rgba(255,43,28,.5)}50%{box-shadow:0 0 40px 8px rgba(255,90,40,.72)}}
-@media (prefers-reduced-motion:reduce){.rn-btn:hover,.rn-btn:focus-visible{animation:none}}
+.rn-btn[data-fire]:hover,.rn-btn[data-fire]:focus-visible{animation:rnFlick .55s ease-in-out infinite}
+@keyframes rnFlick{0%,100%{box-shadow:0 0 18px 2px rgba(255,43,28,.28)}50%{box-shadow:0 0 26px 4px rgba(255,70,30,.42)}}
+@media (prefers-reduced-motion:reduce){.rn-btn[data-fire]:hover,.rn-btn[data-fire]:focus-visible{animation:none}}
 /* optional "dark glass" hover so the flames show through the button face:
 .rn-btn--solid:hover{background:rgba(12,12,11,.5);color:var(--rn-cream)} */
