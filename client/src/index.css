@@ -337,7 +337,7 @@ img {
   z-index: -1;
   background:
     radial-gradient(circle at 15% 0%, rgba(var(--red-rgb), 0.08), transparent 35%),
-    radial-gradient(circle at 92% 74%, rgba(64, 119, 255, 0.12), transparent 30%);
+    radial-gradient(circle at 92% 74%, rgba(154, 13, 8, 0.12), transparent 30%);
   animation: sectionGlow 12s ease-in-out infinite;
 }
 
@@ -2498,7 +2498,7 @@ img {
 }
 
 .project-cobalt {
-  box-shadow: 9px 10px 0 rgba(64, 119, 255, 0.55);
+  box-shadow: 9px 10px 0 rgba(154, 13, 8, 0.55);
 }
 
 .project-tomato {
@@ -2646,7 +2646,7 @@ img {
 .project-figure.is-fallback {
   background:
     radial-gradient(circle at 26% 22%, rgba(var(--red-rgb), 0.22), transparent 52%),
-    radial-gradient(circle at 78% 74%, rgba(64, 119, 255, 0.26), transparent 50%),
+    radial-gradient(circle at 78% 74%, rgba(154, 13, 8, 0.26), transparent 50%),
     repeating-linear-gradient(135deg, rgba(244, 241, 233, 0.045) 0 2px, transparent 2px 11px),
     var(--ink-raise);
 }
@@ -5578,7 +5578,7 @@ img {
 }
 
 .shape-cross {
-  color: var(--violet);
+  color: var(--red-deep);
   transform: rotate(11deg);
   animation: floatCross 6s ease-in-out infinite;
 }
@@ -5595,7 +5595,7 @@ img {
 }
 
 .shape-ring {
-  color: var(--violet);
+  color: var(--red-deep);
   animation: floatRing 5s ease-in-out infinite;
 }
 
