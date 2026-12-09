@@ -75,10 +75,12 @@
 .rn-btn[data-fire]:hover,.rn-btn[data-fire]:focus-visible{box-shadow:0 0 24px 3px rgba(255,43,28,.32);transition:box-shadow .4s ease}
 
 /* fire-themed entrance curtain: brief dark-to-ember sweep on initial load */
-.rn-intro{position:fixed;inset:0;z-index:9999;pointer-events:none;background:#0c0c0b;animation:rnIntroCurtain .95s cubic-bezier(.22,1,.36,1) forwards}
-.rn-intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 65% 45% at 50% 60%,rgba(255,43,28,.36),rgba(255,90,30,.12) 45%,transparent 75%);opacity:0;transform:scale(.85) translateY(6%);animation:rnIntroEmber .95s cubic-bezier(.22,1,.36,1) forwards}
-@keyframes rnIntroCurtain{0%{opacity:1}55%{opacity:1}100%{opacity:0;visibility:hidden}}
+.rn-intro{position:fixed;inset:0;z-index:9999;pointer-events:none;display:grid;place-items:center;background:#0c0c0b;animation:rnIntroCurtain 1.1s cubic-bezier(.22,1,.36,1) forwards}
+.rn-intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 65% 45% at 50% 60%,rgba(255,43,28,.36),rgba(255,90,30,.12) 45%,transparent 75%);opacity:0;transform:scale(.85) translateY(6%);animation:rnIntroEmber 1.1s cubic-bezier(.22,1,.36,1) forwards}
+.rn-intro-text{position:relative;font:600 .78rem/1 "IBM Plex Mono",monospace;letter-spacing:.28em;text-transform:uppercase;color:var(--rn-cream);text-shadow:0 0 18px rgba(255,43,28,.75),0 0 36px rgba(255,90,30,.4);animation:rnIntroText 1.1s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes rnIntroCurtain{0%{opacity:1}60%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes rnIntroEmber{0%{opacity:0;transform:scale(.82) translateY(8%)}35%{opacity:1;transform:scale(1.04) translateY(0)}100%{opacity:0;transform:scale(1.18) translateY(-6%)}}
-@media (prefers-reduced-motion:reduce){.rn-intro,.rn-intro::before{display:none;animation:none}}
+@keyframes rnIntroText{0%{opacity:0;letter-spacing:.36em}25%{opacity:1;letter-spacing:.28em}68%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.rn-intro,.rn-intro::before,.rn-intro-text{display:none;animation:none}}
 /* optional "dark glass" hover so the flames show through the button face:
 .rn-btn--solid:hover{background:rgba(12,12,11,.5);color:var(--rn-cream)} */
