@@ -896,7 +896,7 @@ export default function Home() {
     return errors;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const errors = validateContactForm(formValues);
     setFormErrors(errors);
@@ -910,8 +910,23 @@ export default function Home() {
       phone: formValues.phone.trim(),
       message: formValues.message.trim(),
     };
-    setSubmittedBrief(cleanValues);
-    toast.success("Brief prepared — send via your email app or copy it below.");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cleanValues),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to send message");
+      }
+      setSubmittedBrief(cleanValues);
+      toast.success("Message sent! I'll get back to you soon.");
+    } catch {
+      setSubmittedBrief(cleanValues);
+      toast.info("Brief prepared — send via your email app or copy it below.");
+    }
   };
 
   const buildMailtoHref = (brief: ContactFormValues) => {
