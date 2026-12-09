@@ -54,8 +54,13 @@
   --ink-raise: #131312;
   --ink-card: #171716;
   --cream: #f4f1e9;
-  --lime: #c7f36b;
-  --lime-bright: #d9ff8a;
+  --red: #ff2b1c;          /* accent on dark surfaces */
+  --red-bright: #ff5a4d;   /* hover / highlight */
+  --red-deep: #9a0d08;     /* decorative glows */
+  --red-on-cream: #d4160a; /* accent TEXT on cream surfaces, passes AA (about 4.7:1) */
+  --red-rgb: 255, 43, 28;
+  --lime: var(--red);      /* legacy alias */
+  --lime-bright: var(--red-bright); /* legacy alias */
   --tomato: #ff644d;
   --cobalt: #4077ff;
   --violet: #7b4dff;
@@ -67,19 +72,19 @@
   --card-foreground: var(--cream);
   --popover: var(--ink-card);
   --popover-foreground: var(--cream);
-  --primary: var(--lime);
+  --primary: var(--red);
   --primary-foreground: var(--ink);
   --secondary: #232321;
   --secondary-foreground: var(--cream);
   --accent: #232321;
-  --accent-foreground: var(--lime);
+  --accent-foreground: var(--red);
   --destructive: var(--tomato);
   --destructive-foreground: var(--ink);
   --muted: #232321;
   --muted-foreground: #9b9b94;
   --border: rgba(244, 241, 233, 0.14);
   --input: rgba(244, 241, 233, 0.16);
-  --ring: var(--lime);
+  --ring: var(--red);
   --radius: 1rem;
 
   /* text tints — tuned for AA contrast on their own surface */
