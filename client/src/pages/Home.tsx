@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Hero from "@/components/Hero";
-import LiquidLoader from "@/components/LiquidLoader";
+import Loader from "@/components/Loader";
 import {
   Dialog,
   DialogContent,
@@ -1147,7 +1147,7 @@ export default function Home() {
         </div>
       </aside>
 
-      {!loaded && <LiquidLoader ready={ready} onDone={() => setLoaded(true)} />}
+      <Loader />
 
       <main>
         <Hero />
