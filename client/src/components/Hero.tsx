@@ -88,9 +88,6 @@ export default function Hero() {
 
   return (
     <section ref={root} id="top" className="rn-hero" aria-label="Introduction">
-      <div className="rn-intro" aria-hidden="true">
-        <span className="rn-intro-text">IGNITING // PORTFOLIO</span>
-      </div>
       <div className="rn-layer" data-depth="10" style={{ zIndex: 0 }}><div className="rn-glow" /></div>
       <div className="rn-fire-fallback" aria-hidden="true" />
       <canvas ref={fire} className="rn-fire" aria-hidden="true" />

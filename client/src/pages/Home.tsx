@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Hero from "@/components/Hero";
+import LiquidLoader from "@/components/LiquidLoader";
 import {
   Dialog,
   DialogContent,
@@ -578,6 +579,8 @@ type ContactFormValues = {
 };
 
 export default function Home() {
+  const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -589,6 +592,18 @@ export default function Home() {
 
   const [projectFilter, setProjectFilter] = useState<"all" | Project["category"]>("all");
   const [experimentFilter, setExperimentFilter] = useState("All");
+
+  useEffect(() => {
+    const img = new Image();
+    img.src = "/portrait.webp";
+    const done = () => setReady(true);
+    if (img.complete) {
+      done();
+    } else {
+      img.onload = done;
+      img.onerror = done;
+    }
+  }, []);
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
@@ -1131,6 +1146,8 @@ export default function Home() {
           ))}
         </div>
       </aside>
+
+      {!loaded && <LiquidLoader ready={ready} onDone={() => setLoaded(true)} />}
 
       <main>
         <Hero />
