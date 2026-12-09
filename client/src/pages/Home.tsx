@@ -972,48 +972,13 @@ export default function Home() {
   };
 
   const handleResumeDownload = () => {
-    const resume = [
-      "PRAVEEN MANOHARAN",
-      `FULL-STACK DEVELOPER — ${about.location} (${about.coords.join(" / ")})`,
-      "",
-      resumeSummary,
-      "",
-      "CORE CAPABILITIES",
-      ...services.map(([, title, desc]) => `- ${title}: ${desc}`),
-      "",
-      "SELECTED PRODUCTS",
-      ...projects.map((p) => {
-        const links = [
-          p.liveUrl ? `Live: ${p.liveUrl}` : null,
-          `GitHub: ${p.githubUrl}`,
-        ]
-          .filter(Boolean)
-          .join(" | ");
-        return `${p.index}. ${p.name} (${p.tag}) — ${p.title}\n   Stack: ${p.stack}\n   ${links}`;
-      }),
-      "",
-      "TECHNICAL SKILLS",
-      ...skills.map((s) => `- ${s.name} [${skillLevels[s.level]}] (${s.group})`),
-      "",
-      "EXPERIENCE",
-      ...experience.map(
-        (e) => `${e.period} — ${e.role}, ${e.company} (${e.location})\n   ${e.description}`,
-      ),
-      "",
-      "CONTACT",
-      `Email: ${EMAIL}`,
-      `GitHub: https://github.com/${GITHUB_USER}`,
-      "",
-    ].join("\n");
-
-    const blob = new Blob([resume], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = url;
-    link.download = "praveen-full-stack-profile-2026.txt";
+    link.href = "/Praveen-Manoharan-Resume.pdf";
+    link.download = "Praveen-Manoharan-Resume.pdf";
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
-    toast.success("Downloaded praveen-full-stack-profile-2026.txt");
+    document.body.removeChild(link);
+    toast.success("Downloading Praveen-Manoharan-Resume.pdf");
   };
 
   return (
