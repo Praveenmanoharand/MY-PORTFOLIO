@@ -1,4 +1,5 @@
 @echo off
-echo Starting development server...
-npm run dev -- --open
+cd /d "%~dp0"
+echo Starting fullstack-developer-portfolio dev server...
+npm run dev
 pause
