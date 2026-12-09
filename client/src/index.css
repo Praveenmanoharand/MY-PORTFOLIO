@@ -312,6 +312,7 @@ img {
   position: relative;
   background: var(--cream);
   color: var(--ink);
+  --accent-foreground: var(--red-on-cream);
 }
 
 .section-noise {
