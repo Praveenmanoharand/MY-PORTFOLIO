@@ -124,9 +124,9 @@ function drawProceduralFrame(
 
   const bloomR = Math.max(w, h) * (0.16 + t * 0.1);
   const bloom = ctx.createRadialGradient(bloomX, bloomY, 0, bloomX, bloomY, bloomR);
-  bloom.addColorStop(0, `rgba(199,243,107,${0.3 + t * 0.16})`);
-  bloom.addColorStop(0.34, "rgba(199,243,107,0.075)");
-  bloom.addColorStop(1, "rgba(199,243,107,0)");
+  bloom.addColorStop(0, `rgba(154,13,8,${0.3 + t * 0.16})`);
+  bloom.addColorStop(0.34, "rgba(154,13,8,0.075)");
+  bloom.addColorStop(1, "rgba(154,13,8,0)");
   ctx.fillStyle = bloom;
   ctx.fillRect(0, 0, w, h);
 
@@ -138,8 +138,8 @@ function drawProceduralFrame(
     h * 0.82,
     Math.max(w, h) * 0.55,
   );
-  cool.addColorStop(0, `rgba(64,119,255,${0.16 + t * 0.06})`);
-  cool.addColorStop(1, "rgba(64,119,255,0)");
+  cool.addColorStop(0, `rgba(154,13,8,${0.16 + t * 0.06})`);
+  cool.addColorStop(1, "rgba(154,13,8,0)");
   ctx.fillStyle = cool;
   ctx.fillRect(0, 0, w, h);
 
@@ -171,7 +171,7 @@ function drawProceduralFrame(
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
-    ctx.strokeStyle = `rgba(199,243,107,${0.025 + d * 0.17})`;
+    ctx.strokeStyle = `rgba(154,13,8,${0.025 + d * 0.17})`;
     ctx.stroke();
   }
   for (let i = 0; i <= cols; i += 1) {
@@ -193,7 +193,7 @@ function drawProceduralFrame(
     ctx.rotate(rot);
     ctx.beginPath();
     ctx.ellipse(0, 0, r, r * (0.3 + k * 0.06), 0, 0, TAU);
-    ctx.strokeStyle = k === 1 ? "rgba(255,100,77,0.28)" : "rgba(199,243,107,0.24)";
+    ctx.strokeStyle = k === 1 ? "rgba(255,100,77,0.28)" : "rgba(154,13,8,0.24)";
     ctx.lineWidth = k === 1 ? 1.4 : 1;
     ctx.stroke();
     ctx.restore();
@@ -201,7 +201,7 @@ function drawProceduralFrame(
 
   ctx.beginPath();
   ctx.arc(bloomX, bloomY, Math.max(2, Math.min(w, h) * 0.006), 0, TAU);
-  ctx.fillStyle = "rgba(217,255,138,0.9)";
+  ctx.fillStyle = "rgba(255,100,77,0.9)";
   ctx.fill();
 
   for (let n = 0; n < 46; n++) {
@@ -1164,7 +1164,7 @@ export default function Home() {
                     <defs>
                       <path id="ringPath1" d="M 100,100 m -90,0 a 90,90 0 1,1 180,0 a 90,90 0 1,1 -180,0" />
                     </defs>
-                    <text fontSize="10" fontFamily="IBM Plex Mono, monospace" letterSpacing="3" fill="rgba(199, 243, 107, 0.55)">
+                    <text fontSize="10" fontFamily="IBM Plex Mono, monospace" letterSpacing="3" fill="rgba(var(--red-rgb), 0.55)">
                       <textPath href="#ringPath1">FULL-STACK · PRODUCT · INDIA · REMOTE · SHIPPING · 2026 · </textPath>
                     </text>
                   </svg>
