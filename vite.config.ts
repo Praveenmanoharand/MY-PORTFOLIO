@@ -203,7 +203,28 @@ function vitePluginStorageProxy(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy()];
+/*
+ * `client/public/hero` is an unreadable leftover directory on this FAT32
+ * volume (even `dir`/`attrib` are denied), so Vite's default public-dir copy
+ * aborts the build with EPERM. Copy the public folder ourselves and skip the
+ * locked entry; every other asset is copied exactly as Vite would.
+ */
+function vitePluginCopyPublicAssets(): Plugin {
+  return {
+    name: "copy-public-assets-skip-locked-hero",
+    apply: "build",
+    closeBundle() {
+      const from = path.resolve(import.meta.dirname, "client", "public");
+      const to = path.resolve(import.meta.dirname, "dist");
+      fs.cpSync(from, to, {
+        recursive: true,
+        filter: (src) => path.basename(src) !== "hero",
+      });
+    },
+  };
+}
+
+const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginCopyPublicAssets()];
 
 export default defineConfig({
   plugins,
@@ -219,6 +240,7 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist"),
     emptyOutDir: true,
+    copyPublicDir: false,
   },
   server: {
     port: 3000,
