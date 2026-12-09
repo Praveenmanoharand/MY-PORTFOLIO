@@ -5,11 +5,11 @@
   Two channels in one low-res texture:  R = heat (fire)   G = smoke.
 */
 export const BTN_FIRE = {
-  rise: 0.16, // how fast flames climb (fraction of hero height per second)
-  heatDecay: 2.4, // fire cools down (per second)
-  smokeDecay: 1.2, // smoke lingers longer (per second)
-  release: 0.55, // seconds for a button's flame source to die after the cursor leaves
-  inside: 0.15, // flame strength ON the button face (lower = label stays readable)
+  rise: 0.14, // gentle upward drift
+  heatDecay: 2.1, // smooth cooling
+  smokeDecay: 1.15, // soft lingering wisp
+  release: 0.65, // smooth fade-out on leave
+  inside: 0.08, // minimal heat on button face so label stays crisp
 };
 
 const VS = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -32,11 +32,11 @@ float sd(vec2 p,vec4 b){vec2 q=abs(p-b.xy)-b.zw+vec2(b.w);return length(max(q,0.
 float src(vec4 b,float l,vec2 p){
   if(l<.01)return 0.;
   float d=sd(p,b);
-  float w=8.+b.w*.5;
-  float s=d>0.?1.-smoothstep(0.,w,d):uIn;
-  float up=.75+.5*clamp((p.y-b.y)/b.w,-1.,1.);
-  float fl=.55+.9*n(vec2(p.x*.07,p.y*.05-uT*3.6));
-  return s*up*fl*l*.55;
+  float w=16.+b.w*.85;
+  float s=d>0.?pow(1.-smoothstep(0.,w,d),2.2):uIn;
+  float up=.7+.45*clamp((p.y-b.y)/max(b.w,1.),-1.,1.);
+  float fl=.6+.75*fbm(vec2(p.x*.05,p.y*.04-uT*2.4));
+  return s*up*fl*l*.48;
 }
 void main(){
   vec2 p=v*uRes;
@@ -53,14 +53,15 @@ void main(){
 
 const SHOW_FS = `${HP}uniform sampler2D uSim;uniform float uT;varying vec2 v;${NOISE}
 void main(){
-  vec2 w=vec2(n(v*18.+uT*.6),n(v*18.-uT*.5))-.5;
-  vec2 hs=texture2D(uSim,v+w*.006).rg;
+  vec2 w=vec2(fbm(v*12.+uT*.45),fbm(v*12.-uT*.4))-.5;
+  vec2 hs=texture2D(uSim,v+w*.01).rg;
   float s=hs.g;
-  float h=hs.r*(.72+.55*n(v*vec2(46.,26.)+vec2(0.,-uT*2.2)));  // flame tongues
-  vec3 c=mix(vec3(.25,.01,.01),vec3(.85,.12,.03),smoothstep(0.,.45,h));
-  c=mix(c,vec3(.95,.38,.1),smoothstep(.4,.85,h));
-  c*=smoothstep(.06,.28,h)*.65;
-  vec3 sm=vec3(.18,.07,.06)*smoothstep(.06,.55,s)*.6;
+  float tongue=.75+.45*fbm(v*vec2(28.,16.)+vec2(0.,-uT*1.6));
+  float h=hs.r*tongue;
+  vec3 c=mix(vec3(.32,.01,.01),vec3(.92,.14,.03),smoothstep(0.,.45,h));
+  c=mix(c,vec3(1.,.42,.12),smoothstep(.4,.88,h));
+  c*=smoothstep(.05,.32,h)*.62;
+  vec3 sm=vec3(.16,.06,.05)*smoothstep(.05,.6,s)*.45;
   gl_FragColor=vec4(c+sm,1.);
 }`;
 
