@@ -71,7 +71,7 @@ import {
 
 /* ── assets & constants ──────────────────────────────────────── */
 
-const PRAVIN_PORTRAIT = "/manus-storage/pravin.png";
+const PRAVIN_PORTRAIT = "/about-portrait.jpg";
 const FRAME_COUNT = 300;
 
 const cssVars = (vars: Record<string, string | number>) => vars as CSSProperties;
@@ -1154,38 +1154,12 @@ export default function Home() {
             </div>
 
             <div className="about-layout">
-              <figure className="about-portrait reveal" data-tilt>
-                <span className="about-portrait-aurora" aria-hidden="true" />
-                <span className="about-portrait-ring about-portrait-ring-1" aria-hidden="true">
-                  <svg viewBox="0 0 200 200" aria-hidden="true">
-                    <defs>
-                      <path id="ringPath1" d="M 100,100 m -90,0 a 90,90 0 1,1 180,0 a 90,90 0 1,1 -180,0" />
-                    </defs>
-                    <text fontSize="10" fontFamily="IBM Plex Mono, monospace" letterSpacing="3" fill="rgba(var(--red-rgb), 0.55)">
-                      <textPath href="#ringPath1">FULL-STACK · PRODUCT · INDIA · REMOTE · SHIPPING · 2026 · </textPath>
-                    </text>
-                  </svg>
-                </span>
-                <span className="about-portrait-ring about-portrait-ring-2" aria-hidden="true">
-                  <svg viewBox="0 0 200 200" aria-hidden="true">
-                    <defs>
-                      <path id="ringPath2" d="M 100,100 m -90,0 a 90,90 0 1,1 180,0 a 90,90 0 1,1 -180,0" />
-                    </defs>
-                    <text fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="6" fill="rgba(232, 80, 26, 0.55)">
-                      <textPath href="#ringPath2">P · P · P · P · P · P · P · P · P · P · P · P · </textPath>
-                    </text>
-                  </svg>
-                </span>
-
+              <figure className="about-portrait reveal">
                 <span className="about-portrait-frame" aria-hidden="true" />
                 <span className="about-portrait-corners" aria-hidden="true">
                   <i /><i /><i /><i />
                 </span>
                 <span className="about-portrait-tag">P/</span>
-                <span className="about-portrait-status" aria-hidden="true">
-                  <span className="about-portrait-status-dot" />
-                  Live signal
-                </span>
                 <span className="about-portrait-meta" aria-hidden="true">
                   <span>Praveen</span>
                   <span>{about.location}</span>
@@ -1195,10 +1169,7 @@ export default function Home() {
                   <span>{about.coords[1]}</span>
                 </span>
                 <img src={PRAVIN_PORTRAIT} alt="Portrait of Praveen" loading="lazy" />
-                <span className="about-portrait-grid" aria-hidden="true" />
-                <span className="about-portrait-scan" aria-hidden="true" />
                 <span className="about-portrait-vignette" aria-hidden="true" />
-                <span className="about-portrait-glow" aria-hidden="true" />
               </figure>
 
               <div className="about-copy">
