@@ -7275,6 +7275,11 @@ img {
   transform: translate(-50%, -50%) !important;
   z-index: 60 !important;
   margin: 0 !important;
+  display: block !important;
+  width: min(92vw, 760px) !important;
+  max-width: min(92vw, 760px) !important;
+  max-height: 85vh !important;
+  overflow-y: auto !important;
   background: #131312;
   color: var(--cream);
   border: 1px solid rgba(244, 241, 233, 0.18);
