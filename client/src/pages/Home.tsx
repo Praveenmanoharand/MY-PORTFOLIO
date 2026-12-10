@@ -2614,7 +2614,7 @@ export default function Home() {
                 </div>
               )}
               <div className="portfolio-dialog-case">
-                {selectedBeyond.storyBody.map((para, idx) => (
+                {(selectedBeyond.storyBody ?? []).map((para, idx) => (
                   <p key={idx} className="portfolio-dialog-text">
                     {para}
                   </p>
