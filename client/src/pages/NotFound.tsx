@@ -1,10 +1,10 @@
 /*
-  404 — same Signal / System language as the home page: ink surface, oversized
-  outline numeral, mono annotations, one lime action.
+  404 — editorial ink surface, oversized outline numeral, mono annotations, lime action.
 */
 import { useEffect } from "react";
 import { ArrowUpRight, Undo2 } from "lucide-react";
 import { useLocation } from "wouter";
+import { EMAIL } from "@/content/portfolio";
 
 const railLinks: Array<[string, string]> = [
   ["/#about", "About"],
@@ -65,7 +65,7 @@ export default function NotFound() {
                   <Undo2 size={14} />
                 </span>
               </button>
-              <a className="text-link" href="mailto:praveen@3dturner.com">
+              <a className="text-link" href={`mailto:${EMAIL}`}>
                 Report a broken link
               </a>
             </div>

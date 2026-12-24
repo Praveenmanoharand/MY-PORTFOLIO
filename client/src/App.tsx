@@ -1,4 +1,4 @@
-/* Style note: Signal / System — keep the shell quiet, technical, and editorial so the page content carries the visual weight. */
+/* Editorial dark/cream portfolio shell — keep the chrome quiet and technical so the work carries the visual weight. */
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -20,7 +20,7 @@ function Router() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="light">
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <Toaster />
           <Router />

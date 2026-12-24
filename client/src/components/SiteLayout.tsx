@@ -5,34 +5,24 @@
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
-import motion from "framer-motion";
-
-const navLinks = [
-  { id: "about", label: "About", num: "01", to: "/about" as const },
-  { id: "services", label: "Services", num: "02", to: "/#services" as const },
-  { id: "projects", label: "Projects", num: "03", to: "/projects" as const },
-  { id: "experiments", label: "Experiments", num: "04", to: "/#experiments" as const },
-  { id: "contact", label: "Contact", num: "05", to: "/contact" as const },
-];
-
-const footerLinks = [
-  { href: "mailto:praveenmanoharan.dev@gmail.com", label: "Email" },
-  { href: "https://github.com/Praveenmanoharand", label: "GitHub" },
-  { href: "https://proposal-ai-inky.vercel.app/", label: "ProposeAI" },
-  { href: "https://chatbot-ai-one-green.vercel.app/", label: "Aura AI" },
-];
+import { EMAIL, footerWorkLinks, navLinks } from "@/content/portfolio";
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [location]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
@@ -40,12 +30,10 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="page-shell">
-      {/* Skip link */}
       <a className="skip-link" href="#about">
         Skip to content
       </a>
 
-      {/* Header / Nav */}
       <header className={scrolled ? "site-nav is-scrolled" : "site-nav"}>
         <span className="site-nav-scan" aria-hidden="true" />
         <div className="max-frame nav-inner">
@@ -67,15 +55,18 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             </span>
           </a>
 
-          {/* Nav links */}
-          <nav className="nav-links" aria-label="Primary">
+          <nav
+            className={menuOpen ? "nav-links is-open" : "nav-links"}
+            aria-label="Primary"
+          >
             {navLinks.map(({ id, label, num, to }) => {
-              const isCurrent = location === to || location.startsWith(to.split("?")[0]);
+              const isCurrent = location === to;
               return (
                 <a
                   className={isCurrent ? "nav-link is-current" : "nav-link"}
                   href={to}
                   key={id}
+                  onClick={() => setMenuOpen(false)}
                   aria-current={isCurrent ? "true" : undefined}
                   data-magnetic
                 >
@@ -89,7 +80,6 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          {/* Right meta cluster */}
           <div className="nav-meta">
             <p className="nav-status">
               <span className="status-dot" aria-hidden="true" />
@@ -97,9 +87,13 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               <span className="nav-status-sep" aria-hidden="true">·</span>
               <span className="nav-status-time">Q4 2026</span>
             </p>
+            <a className="nav-cta" href="/#contact">
+              <span>Start</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+              <span className="nav-cta-shine" />
+            </a>
           </div>
 
-          {/* Mobile menu button */}
           <button
             className="mobile-menu"
             type="button"
@@ -119,36 +113,15 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
           </button>
         </div>
 
-        {/* Mobile nav */}
-        {menuOpen && (
-          <nav className="nav-mobile" aria-label="Mobile menu">
-            {navLinks.map(({ id, label, num, to }) => {
-              const isCurrent = location === to || location.startsWith(to.split("?")[0]);
-              return (
-                <a
-                  className={isCurrent ? "nav-link is-current" : "nav-link"}
-                  href={to}
-                  key={id}
-                  aria-current={isCurrent ? "true" : undefined}
-                >
-                  <span className="nav-link-num" aria-hidden="true">
-                    {num}
-                  </span>
-                  <span className="nav-link-label">{label}</span>
-                </a>
-              );
-            })}
-          </nav>
-        )}
-
-        {/* Progress bar */}
-        <span className="nav-progress" style={{ width: "0%" }} aria-hidden="true" />
+        <span
+          className="nav-progress"
+          style={{ width: `${scrollProgress}%` }}
+          aria-hidden="true"
+        />
       </header>
 
-      {/* Main content */}
       <main id="top">{children}</main>
 
-      {/* Footer */}
       <footer className="section-dark site-footer">
         <div className="max-frame">
           <div className="footer-main">
@@ -158,20 +131,16 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               </div>
               <p className="footer-name">Praveen</p>
               <span className="footer-role">
-                Full-stack developer / product builder
+                Full-stack developer / AI product builder
               </span>
             </div>
 
             <div>
-              <h2 className="footer-heading">Live work</h2>
+              <h2 className="footer-heading">Selected work</h2>
               <ul className="footer-list">
-                {footerLinks.map(({ href, label }) => (
+                {footerWorkLinks.map(({ href, label }) => (
                   <li key={label}>
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
+                    <a href={href} target="_blank" rel="noreferrer">
                       {label}
                       <ArrowUpRight size={13} aria-hidden="true" />
                     </a>
@@ -184,9 +153,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               <h2 className="footer-heading">Contact</h2>
               <ul className="footer-list">
                 <li>
-                  <a href="mailto:praveenmanoharan.dev@gmail.com">
-                    praveenmanoharan.dev@gmail.com
-                  </a>
+                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
                 </li>
                 <li>India / remote worldwide</li>
                 <li>UTC +05:30</li>
@@ -194,7 +161,6 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          {/* Shape strip */}
           <div className="shape-strip" aria-hidden="true">
             <span className="shape-cross">×</span>
             <span className="shape-dots">•••</span>
@@ -206,11 +172,10 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             <span className="shape-pink">◎</span>
           </div>
 
-          {/* Footer bottom */}
           <div className="footer-bottom">
-            <span>© 2026 Praveen / Built with care</span>
+            <span>© 2026 Praveen Manoharan / Built with care</span>
             <span>
-              <strong>P/</strong> Signal / System
+              <strong>P/</strong> Full-stack portfolio · 2026
             </span>
           </div>
         </div>
