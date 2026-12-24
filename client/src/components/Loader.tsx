@@ -25,6 +25,7 @@ export default function Loader() {
 
     const done = () => {
       root.classList.add("loaded");
+      if (ONCE_PER_SESSION) { try { sessionStorage.setItem("loaderSeen", "1"); } catch { /* storage unavailable */ } }
       document.body.style.overflow = "";
       window.dispatchEvent(new Event("loader:done"));
       setRemoved(true);
@@ -36,7 +37,7 @@ export default function Loader() {
           done();
           return;
         }
-        sessionStorage.setItem("loaderSeen", "1");
+        if (window.location.hash && window.location.hash !== "#top") { done(); return; }
       } catch {
         // ignore storage errors
       }

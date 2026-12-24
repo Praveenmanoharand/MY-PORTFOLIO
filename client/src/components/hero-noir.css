@@ -84,3 +84,12 @@
 .rn-btn[data-fire]:hover,.rn-btn[data-fire]:focus-visible{box-shadow:0 0 24px 3px rgba(255,43,28,.32);transition:box-shadow .4s ease}
 /* optional "dark glass" hover so the flames show through the button face:
 .rn-btn--solid:hover{background:rgba(12,12,11,.5);color:var(--rn-cream)} */
+
+/* Synchronize the red hero entrance with the loader reveal. */
+html:not(.loaded) .rn-ch, html:not(.loaded) .rn-portrait, html:not(.loaded) .rn-glow { animation-play-state: paused; }
+@media (prefers-reduced-motion: no-preference) {
+  .rn-name-wrap { translate: 0 calc(-1 * var(--rn-scroll-shift, 0px)); }
+  .rn-portrait { translate: 0 calc(var(--rn-scroll-shift, 0px) * .4); }
+  .rn-fire-fallback { animation: rnFallbackBreath 6s ease-in-out infinite alternate; }
+  @keyframes rnFallbackBreath { from { opacity: .25; } to { opacity: .42; } }
+}

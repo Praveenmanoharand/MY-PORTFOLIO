@@ -442,7 +442,7 @@ function HeroStage() {
 
 /* ── site-wide motion ────────────────────────────────────────── */
 
-function useSiteMotion() {
+function useSiteMotion(projectFilter: string, experimentFilter: string) {
   useEffect(() => {
     const reduced = prefersReducedMotion();
 
@@ -535,33 +535,26 @@ function useSiteMotion() {
     }
 
     return () => cleanups.forEach((fn) => fn());
-  }, []);
+  }, [projectFilter, experimentFilter]);
 }
 
-/* ── scroll-reactive deterministic heatmap generator ──────────── */
+/* ── repository push activity ────────────────────────────────── */
 
-function buildDeterministicHeatmap(pushSeeds: number[], scrollPhase = 0): number[] {
-  const totalCells = 52 * 7;
-  const seedOffset = pushSeeds.reduce((acc, v, idx) => acc + ((v + idx * 13) % 97), 19);
-  const cells: number[] = [];
-  for (let i = 0; i < totalCells; i++) {
-    const week = Math.floor(i / 7);
-    const day = i % 7;
-    const baseHash =
-      Math.abs(Math.sin((i + 1) * 12.9898 + seedOffset * 0.37) * 43758.5453) % 1;
-    const wave =
-      Math.sin((week * 0.42 + day * 0.75 + scrollPhase * 0.65) + baseHash * 4.2) * 0.24;
-    const recencyBoost = week > 34 ? 0.16 : week > 20 ? 0.08 : 0;
-    const weekdayBoost = day >= 1 && day <= 5 ? 0.1 : -0.06;
-    const score = baseHash + recencyBoost + weekdayBoost + wave;
-    const level =
-      score < 0.28 ? 0 : score < 0.5 ? 1 : score < 0.72 ? 2 : score < 0.9 ? 3 : 4;
-    cells.push(level);
+function buildPushHeatmap(repos: GithubRepoLite[]): number[] {
+  const cells = Array<number>(52 * 7).fill(0);
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const dayMs = 86400000;
+  const start = today.getTime() - (51 * 7 + today.getUTCDay()) * dayMs;
+  for (const repo of repos) {
+    if (!repo.pushed_at) continue;
+    const date = new Date(repo.pushed_at);
+    date.setUTCHours(0, 0, 0, 0);
+    const i = Math.floor((date.getTime() - start) / dayMs);
+    if (Number.isFinite(i) && i >= 0 && i < cells.length) cells[i]++;
   }
   return cells;
 }
-
-/* ── page ────────────────────────────────────────────────────── */
 
 type GithubRepoLite = {
   name: string;
@@ -619,11 +612,13 @@ export default function Home() {
   });
   const [formErrors, setFormErrors] = useState<Partial<Record<keyof ContactFormValues, string>>>({});
   const [submittedBrief, setSubmittedBrief] = useState<ContactFormValues | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const sendingRef = useRef(false);
 
   const [githubStatus, setGithubStatus] = useState<"loading" | "ready" | "fallback">("loading");
   const [githubRetry, setGithubRetry] = useState(0);
-  const [githubPushSeeds, setGithubPushSeeds] = useState<number[]>([]);
-  const [cadencePulse, setCadencePulse] = useState(0);
+  const [allGithubRepos, setAllGithubRepos] = useState<GithubRepoLite[]>([]);
   const [githubRepos, setGithubRepos] = useState<GithubRepoLite[]>([]);
   const [github, setGithub] = useState<Array<[string, string]>>([
     ["Public repos", "…"],
@@ -651,15 +646,15 @@ export default function Home() {
   );
 
   const heatmapCells = useMemo(
-    () => buildDeterministicHeatmap(githubPushSeeds, cadencePulse),
-    [githubPushSeeds, cadencePulse],
+    () => buildPushHeatmap(allGithubRepos),
+    [allGithubRepos],
   );
 
-  useSiteMotion();
+  useSiteMotion(projectFilter, experimentFilter);
 
   useEffect(() => {
     const counters = document.querySelectorAll<HTMLElement>(".about-stat-num");
-    if (!counters.length) return;
+    if (!counters.length || prefersReducedMotion()) return;
 
     const animateCounter = (el: HTMLElement) => {
       const target = parseInt(el.dataset.target || "0", 10);
@@ -696,7 +691,6 @@ export default function Home() {
       setScrolled(window.scrollY > 40);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
-      setCadencePulse(Math.floor(window.scrollY / 36));
     };
     const observer = new IntersectionObserver(
       (entries) =>
@@ -819,16 +813,24 @@ export default function Home() {
   /* live GitHub numbers with explicit loading & deterministic fallback states */
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
     setGithubStatus("loading");
     (async () => {
       try {
-        const response = await fetch(
-          `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=pushed`,
-        );
-        if (!response.ok) throw new Error(`GitHub status ${response.status}`);
-        const repos = (await response.json()) as GithubRepoLite[];
+        const repos: GithubRepoLite[] = [];
+        for (let page = 1; ; page++) {
+          const response = await fetch(
+            `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=pushed&page=${page}`,
+            { signal: controller.signal },
+          );
+          if (!response.ok) throw new Error(`GitHub status ${response.status}`);
+          const batch = (await response.json()) as GithubRepoLite[];
+          if (!Array.isArray(batch)) throw new Error("Invalid repository list");
+          repos.push(...batch);
+          if (batch.length < 100) break;
+        }
         if (cancelled) return;
-        if (!Array.isArray(repos) || !repos.length) throw new Error("Empty repo list");
         const languages = new Set(repos.map((r) => r.language).filter(Boolean));
         const stars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
         const pushed = repos[0]?.pushed_at ? new Date(repos[0].pushed_at) : null;
@@ -836,7 +838,7 @@ export default function Home() {
           ? `${String(pushed.getMonth() + 1).padStart(2, "0")}/${String(
               pushed.getFullYear(),
             ).slice(-2)}`
-          : "12/26";
+          : "—";
         setGithub([
           ["Public repos", String(repos.length)],
           ["Languages", String(languages.size)],
@@ -844,11 +846,7 @@ export default function Home() {
           ["Last push", lastPush],
         ]);
         setGithubRepos(repos.slice(0, 4));
-        setGithubPushSeeds(
-          repos
-            .slice(0, 12)
-            .map((r) => (r.pushed_at ? new Date(r.pushed_at).getUTCDate() : 7)),
-        );
+        setAllGithubRepos(repos);
         setGithubStatus("ready");
       } catch {
         if (cancelled) return;
@@ -856,13 +854,17 @@ export default function Home() {
           ["Featured repos", String(projects.length)],
           ["Primary stack", "JS / Python"],
           ["Live deploys", String(projects.filter((p) => Boolean(p.liveUrl)).length)],
-          ["Last update", "12/26"],
+          ["Last push", "Unavailable"],
         ]);
+        setGithubRepos([]);
+        setAllGithubRepos([]);
         setGithubStatus("fallback");
       }
-    })();
+    })().finally(() => window.clearTimeout(timeout));
     return () => {
       cancelled = true;
+      controller.abort();
+      window.clearTimeout(timeout);
     };
   }, [githubRetry]);
 
@@ -898,6 +900,7 @@ export default function Home() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (sendingRef.current || submittedBrief) return;
     const errors = validateContactForm(formValues);
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) {
@@ -911,21 +914,30 @@ export default function Home() {
       message: formValues.message.trim(),
     };
 
+    sendingRef.current = true;
+    setSending(true);
+    setSent(false);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 25000);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(cleanValues),
+        signal: controller.signal,
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Failed to send message");
-      }
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.ok !== true) throw new Error("Delivery could not be confirmed");
+      setSent(true);
       setSubmittedBrief(cleanValues);
       toast.success("Message sent! I'll get back to you soon.");
     } catch {
       setSubmittedBrief(cleanValues);
-      toast.info("Brief prepared — send via your email app or copy it below.");
+      toast.error("Delivery could not be confirmed. Your brief is available below.");
+    } finally {
+      window.clearTimeout(timeout);
+      sendingRef.current = false;
+      setSending(false);
     }
   };
 
@@ -967,6 +979,7 @@ export default function Home() {
 
   const handleResetContact = () => {
     setSubmittedBrief(null);
+    setSent(false);
     setFormErrors({});
     setFormValues({ name: "", email: "", phone: "", message: "" });
   };
@@ -1728,9 +1741,7 @@ export default function Home() {
                   </span>
                 </h2>
                 <p className="github-copy reveal">
-                  Metrics fetched live from the GitHub REST API for @{GITHUB_USER} — with
-                  deterministic fallback telemetry if the unauthenticated endpoint is
-                  rate-limited or offline.
+                  Public repository metrics from GitHub for @{GITHUB_USER}. The grid shows each repository’s latest push date, not individual commits.
                 </p>
                 <div className="github-status-bar">
                   <span className={`github-status-pill is-${githubStatus}`}>
@@ -1805,14 +1816,15 @@ export default function Home() {
 
                 <div className="github-heatmap reveal reveal-delay-2">
                   <div className="github-heatmap-head">
-                    <span className="github-heatmap-label">52-week commit cadence</span>
-                    <span className="github-heatmap-sub">Live commit pulse</span>
+                    <span className="github-heatmap-label">52-week repository activity</span>
+                    <span className="github-heatmap-sub">{githubStatus === "ready" ? "Latest repository pushes" : "Activity unavailable"}</span>
                   </div>
                   <div className="github-heatmap-grid" aria-hidden="true">
                     {heatmapCells.map((level, i) => (
                       <span
                         key={i}
-                        className={`github-cell level-${level}`}
+                        className={`github-cell level-${Math.min(level, 4)}`}
+                        title={`${level} repositories last pushed on this day`}
                         style={
                           {
                             "--cd": `${(i % 52) * 24}ms`,
@@ -2032,6 +2044,8 @@ export default function Home() {
                     <input
                       id="name"
                       name="name"
+                      maxLength={100}
+                      disabled={sending || !!submittedBrief}
                       type="text"
                       placeholder="Your name"
                       value={formValues.name}
@@ -2050,6 +2064,8 @@ export default function Home() {
                       <input
                         id="email"
                         name="email"
+                      maxLength={254}
+                      disabled={sending || !!submittedBrief}
                         type="email"
                         placeholder="you@company.com"
                         value={formValues.email}
@@ -2067,6 +2083,8 @@ export default function Home() {
                       <input
                         id="phone"
                         name="phone"
+                      maxLength={40}
+                      disabled={sending || !!submittedBrief}
                         type="tel"
                         placeholder="Optional"
                         value={formValues.phone}
@@ -2081,6 +2099,8 @@ export default function Home() {
                     <textarea
                       id="message"
                       name="message"
+                      maxLength={4000}
+                      disabled={sending || !!submittedBrief}
                       placeholder="What are you trying to build?"
                       value={formValues.message}
                       onChange={(e) => {
@@ -2094,14 +2114,14 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="form-actions-row">
-                  <button className="signal-button form-submit" type="submit" data-magnetic>
-                    {submittedBrief ? (
+                  <button className="signal-button form-submit" type="submit" data-magnetic disabled={sending || !!submittedBrief}>
+                    {sending ? "Sending…" : submittedBrief ? (
                       <>
-                        Prepared <Check size={16} aria-hidden="true" />
+                        {sent ? "Sent" : "Prepared"} <Check size={16} aria-hidden="true" />
                       </>
                     ) : (
                       <>
-                        Prepare brief <ArrowUpRight size={17} aria-hidden="true" />
+                        Send message <ArrowUpRight size={17} aria-hidden="true" />
                       </>
                     )}
                   </button>
@@ -2118,11 +2138,9 @@ export default function Home() {
                 {submittedBrief && (
                   <div className="form-success-panel" role="status">
                     <p className="form-success">
-                      <Check size={14} aria-hidden="true" /> Brief validated for{" "}
-                      <strong>{submittedBrief.name}</strong>. Open your email client or
-                      copy it directly:
+                      {sent ? <>Message sent successfully. Thank you, <strong>{submittedBrief.name}</strong>.</> : <>Delivery could not be confirmed. Open your email app or copy the brief:</>}
                     </p>
-                    <div className="form-success-actions">
+                    {!sent && <div className="form-success-actions">
                       <a
                         className="form-mailto-btn"
                         href={buildMailtoHref(submittedBrief)}
@@ -2136,7 +2154,7 @@ export default function Home() {
                       >
                         <Copy size={14} aria-hidden="true" /> Copy brief
                       </button>
-                    </div>
+                    </div>}
                   </div>
                 )}
               </form>

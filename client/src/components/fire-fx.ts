@@ -203,7 +203,7 @@ export function createFireFx(host: HTMLElement, canvas: HTMLCanvasElement, src: 
   const onLeave = () => { inside = false; };
   const onLost = (e: Event) => { e.preventDefault(); dead = true; host.removeAttribute("data-fx"); };
 
-  const ro = new ResizeObserver(() => { resize(); if (!dead) render(performance.now(), 0.016); });
+  const ro = new ResizeObserver(() => { if (dead) return; resize(); render(performance.now(), 0.016); });
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); });
   const img = new Image();
   img.onload = () => {
@@ -219,8 +219,10 @@ export function createFireFx(host: HTMLElement, canvas: HTMLCanvasElement, src: 
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     render(performance.now(), 0.016);
+    host.setAttribute("data-fx", "on");
     if (auto) kick();
   };
+  img.onerror = () => { dead = true; cancelAnimationFrame(raf); host.removeAttribute("data-fx"); };
   img.src = src;
 
   resize();
@@ -238,7 +240,8 @@ export function createFireFx(host: HTMLElement, canvas: HTMLCanvasElement, src: 
       host.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("webglcontextlost", onLost);
       freeTargets(); gl.deleteTexture(fireTex);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      img.onload = null; img.onerror = null;
+      gl.deleteBuffer(buf); gl.deleteProgram(trailP.p); gl.deleteProgram(showP.p);
     },
   };
 }

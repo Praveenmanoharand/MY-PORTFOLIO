@@ -3,7 +3,9 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import path from "node:path";
-import { defineConfig, type Plugin, type ViteDevServer } from "vite";
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from "vite";
+import express from "express";
+import contactHandler from "./api/contact";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 
 // =============================================================================
@@ -224,7 +226,24 @@ function vitePluginCopyPublicAssets(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginCopyPublicAssets()];
+function vitePluginContactApi(): Plugin {
+  const mount = (server: { middlewares: ViteDevServer["middlewares"]; config: { mode: string } }) => {
+    const env = loadEnv(server.config.mode, PROJECT_ROOT, "SMTP_");
+    if (env.SMTP_EMAIL) process.env.SMTP_EMAIL ??= env.SMTP_EMAIL;
+    if (env.SMTP_PASSWORD) process.env.SMTP_PASSWORD ??= env.SMTP_PASSWORD;
+    const app = express();
+    app.use(express.json({ limit: "32kb" }));
+    app.all("/api/contact", (req, res) => { void contactHandler(req, res); });
+    app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+      if (!err) return next();
+      res.status(400).json({ error: "Invalid or oversized request body." });
+    });
+    server.middlewares.use(app);
+  };
+  return { name: "portfolio-contact-api", configureServer: mount, configurePreviewServer: mount };
+}
+
+const plugins = [vitePluginContactApi(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginCopyPublicAssets()];
 
 export default defineConfig({
   plugins,

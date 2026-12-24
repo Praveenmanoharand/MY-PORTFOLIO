@@ -92,7 +92,8 @@ export function createButtonFire(host: HTMLElement, canvas: HTMLCanvasElement) {
   const sim = makeProgram(gl, SIM_FS), show = makeProgram(gl, SHOW_FS);
   if (!sim || !show) return null;
 
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -197,7 +198,7 @@ export function createButtonFire(host: HTMLElement, canvas: HTMLCanvasElement) {
   };
   const onLeave = () => { ptr.has = false; };
 
-  const ro = new ResizeObserver(() => { resize(); draw(performance.now(), 0.016); });
+  const ro = new ResizeObserver(() => { if (dead) return; resize(); draw(performance.now(), 0.016); });
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && lastActive) kick(); });
   const onLost = (e: Event) => { e.preventDefault(); dead = true; host.removeAttribute("data-flame"); };
 
@@ -222,7 +223,7 @@ export function createButtonFire(host: HTMLElement, canvas: HTMLCanvasElement) {
       host.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("webglcontextlost", onLost);
       free();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      gl.deleteBuffer(buffer); gl.deleteProgram(sim.p); gl.deleteProgram(show.p);
     },
   };
 }

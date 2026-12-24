@@ -11,6 +11,28 @@ export default function Hero() {
   const fire = useRef<HTMLCanvasElement>(null);
   const flame = useRef<HTMLCanvasElement>(null);
 
+  // Subtle scroll-linked depth without competing with the cursor transforms.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
+      el.style.setProperty("--rn-scroll-shift", `${progress * 36}px`);
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    schedule();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -72,7 +94,6 @@ export default function Hero() {
     if (!el || !cv || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const fx = createFireFx(el, cv, "/fire-bg.webp");
     if (!fx) return;
-    el.setAttribute("data-fx", "on");
     return () => { fx.destroy(); el.removeAttribute("data-fx"); };
   }, []);
 
